@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【続報】都丸市・深夜のマンション火災 インタラクティブ・レポート</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Muted Accents -->
+    <!-- Application Structure Plan: A tab-based single-page application. This structure was chosen to break down a linear news story into thematic, digestible sections (Overview, Testimonies, Investigation, Related Info). This non-linear approach allows users to explore information based on their interest, enhancing usability and comprehension compared to a simple long-scroll article. Key interactions are tab switching to reveal different facets of the story and chart hovers for detailed data. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Key facts (time, location, damage). Goal: Inform. Viz: Timeline (HTML/CSS) and Key Stat Cards (HTML/CSS with Unicode icons) for quick visual scanning. Justification: More engaging than a plain list.
+        - Report Info: Apartment damage scale. Goal: Compare/Proportion. Viz: Donut Chart (Chart.js). Interaction: Hover tooltips. Justification: Instantly shows the fire's limited scope within the building.
+        - Report Info: Witness accounts. Goal: Organize qualitative data. Viz: Styled quote cards (HTML/CSS). Justification: Visually separates personal accounts, giving them weight.
+        - Report Info: Investigation details. Goal: Explain complex info. Viz: Infographic-style layout (HTML/CSS Grid) with icons. Justification: Simplifies the cause-and-effect relationship for easier understanding.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #fdfcf9;
+        }
+        .tab-button.active {
+            border-color: #c2410c;
+            color: #c2410c;
+            background-color: #fff7ed;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        
+        <header class="border-b-2 border-gray-200 pb-4 mb-6">
+            <h2 class="text-lg font-bold text-gray-600">KANARI NEWS ONLINE</h2>
+            <h1 class="text-2xl md:text-4xl font-bold text-gray-900 mt-2">都丸市・深夜のマンション火災</h1>
+            <p class="text-sm text-gray-500 mt-2">2018年8月3日（金）｜更新 14:45</p>
+        </header>
+
+        <main>
+            <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8">
+                <h2 class="text-xl font-bold text-orange-800 flex items-center mb-3">
+                    <span class="text-2xl mr-3">🔥</span>
+                    【速報】焼け跡から7歳男児とみられる遺体発見
+                </h2>
+                <p class="text-gray-600">
+                    3日未明、神奈里県都丸市風間3丁目のマンションで発生した火災で、一室が全焼。現場から子ども1人の遺体が発見されました。警察と消防は出火原因を詳しく調査しています。
+                </p>
+            </div>
+
+            <div class="mb-8">
+                <div class="border-b border-gray-300 flex space-x-1 md:space-x-4">
+                    <button class="tab-button text-sm md:text-base py-3 px-4 font-semibold border-b-4 border-transparent hover:bg-orange-50 transition-colors duration-200 active" onclick="openTab(event, 'overview')">概要</button>
+                    <button class="tab-button text-sm md:text-base py-3 px-4 font-semibold border-b-4 border-transparent hover:bg-orange-50 transition-colors duration-200" onclick="openTab(event, 'testimonies')">住民の証言</button>
+                    <button class="tab-button text-sm md:text-base py-3 px-4 font-semibold border-b-4 border-transparent hover:bg-orange-50 transition-colors duration-200" onclick="openTab(event, 'investigation')">捜査状況</button>
+                    <button class="tab-button text-sm md:text-base py-3 px-4 font-semibold border-b-4 border-transparent hover:bg-orange-50 transition-colors duration-200" onclick="openTab(event, 'related')">関連情報</button>
+                </div>
+            </div>
+
+            <div id="overview" class="tab-content">
+                <p class="text-gray-600 mb-6">このセクションでは、火災の発生から鎮火までの時系列と、被害の規模に関する主要なデータを視覚的に確認できます。アイコンやグラフを用いて、事件の全体像を直感的に把握することを目的としています。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4">タイムライン</h3>
+                        <div class="relative border-l-2 border-orange-200 pl-6 space-y-8">
+                            <div class="absolute w-4 h-4 bg-orange-600 rounded-full -left-2 top-1"></div>
+                            <div>
+                                <p class="font-semibold text-orange-800">午前2時ごろ</p>
+                                <p class="text-sm text-gray-600">都丸市風間3丁目・5階建てマンション2階で火災発生。</p>
+                            </div>
+                            <div class="absolute w-4 h-4 bg-orange-600 rounded-full -left-2 top-24"></div>
+                            <div>
+                                <p class="font-semibold text-orange-800">午前3時30分ごろ</p>
+                                <p class="text-sm text-gray-600">約90分間の消火活動の末、鎮火。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4">被害状況</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-4">🚒</span>
+                                <div>
+                                    <p class="font-semibold">消防車8台が出動</p>
+                                    <p class="text-sm text-gray-600">大規模な消火活動を実施</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-4">🧑‍🤝‍🧑</span>
+                                <div>
+                                    <p class="font-semibold">住民約20名が一時避難</p>
+                                    <p class="text-sm text-gray-600">他にけが人はなし</p>
+                                </div>
+                            </div>
+                             <div class="flex items-center">
+                                <span class="text-2xl mr-4">🏠</span>
+                                <div>
+                                    <p class="font-semibold">マンションの一室が全焼</p>
+                                    <p class="text-sm text-gray-600">被害は限定的</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 md:col-span-2">
+                        <h3 class="font-bold text-lg mb-4 text-center">マンション内の被害範囲</h3>
+                        <div class="chart-container">
+                            <canvas id="damageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="testimonies" class="tab-content hidden">
+                <p class="text-gray-600 mb-6">ここでは、火災に気づいた近隣住民の生々しい証言を紹介します。火災発生時の音や匂いなど、当時の緊迫した状況が伝わってきます。</p>
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <p class="text-gray-500 text-sm">3階在住・30代女性</p>
+                        <p class="text-lg font-medium mt-2">「最初はパチパチという音がして、誰かが深夜に花火でもしてるのかと思った。窓から火が見えて慌てて通報した。」</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <p class="text-gray-500 text-sm">近隣住民・40代男性</p>
+                        <p class="text-lg font-medium mt-2">「煙のにおいで目が覚めた。子どもの泣き声が一瞬聞こえたような気がした。」</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="investigation" class="tab-content hidden">
+                 <p class="text-gray-600 mb-6">警察と消防による捜査の進捗状況をまとめています。発見された遺体の身元や、出火原因の可能性について、現時点で判明している情報を図解で解説します。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4 flex items-center"><span class="text-xl mr-2">👤</span>発見された遺体</h3>
+                        <p>焼け跡から発見されたのは、この部屋に住む<span class="font-bold">小学2年生の男児（7）</span>とみられています。</p>
+                        <p class="mt-2 text-sm text-gray-600">火災当時は1人で留守番中だったとされ、両親は外出中で無事が確認されました。</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4 flex items-center"><span class="text-xl mr-2">🚓</span>出火原因</h3>
+                        <p>火元は<span class="font-bold">コンセント付近</span>の可能性が高いとみられています。放火などの痕跡は確認されていません。</p>
+                        <div class="mt-4 bg-orange-50 border-l-4 border-orange-500 text-orange-700 p-4 rounded-r-lg">
+                            <p class="font-semibold">消防関係者のコメント</p>
+                            <p class="text-sm">「室内にはテレビやゲーム機などが複数あり、ブレーカー周辺の損傷が激しい」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="related" class="tab-content hidden">
+                <p class="text-gray-600 mb-6">今回の事件に関連して、日々の暮らしに役立つ防災情報や社会的な課題について考えるための記事を紹介します。各項目から詳細な解説記事へ進むことができます。</p>
+                <div class="space-y-4">
+                    <a href="#" class="block bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-orange-300 transition-all duration-200">
+                        <h3 class="font-bold text-orange-800 flex items-center"><span class="text-xl mr-3">🧯</span>【解説】住宅火災を防ぐ5つのポイント</h3>
+                        <p class="text-sm text-gray-600 mt-1">コンセントの埃、たこ足配線など、家庭内の火災リスクとその対策を専門家が解説します。</p>
+                    </a>
+                    <a href="#" class="block bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-orange-300 transition-all duration-200">
+                        <h3 class="font-bold text-orange-800 flex items-center"><span class="text-xl mr-3">👮</span>【特集】「子どもだけの留守番」実態とリスク</h3>
+                        <p class="text-sm text-gray-600 mt-1">子どもを一人で家に残すことの法的な問題や、安全を確保するための注意点について考えます。</p>
+                    </a>
+                    <a href="#" class="block bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-orange-300 transition-all duration-200">
+                        <h3 class="font-bold text-orange-800 flex items-center"><span class="text-xl mr-3">🏠</span>【インタビュー】避難誘導に動いた高校生の勇気</h3>
+                        <p class="text-sm text-gray-600 mt-1">別の火災現場で、的確な判断で住民を避難させた高校生の行動に迫ります。</p>
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center mt-12 pt-6 border-t border-gray-200">
+            <p class="text-sm text-gray-500">この記事は創作フィクションであり、実在の地名・人物・事件とは一切関係ありません。</p>
+            <p class="text-xs text-gray-400 mt-2">© 2018 Kanari News Online / カナリニュース編集部</p>
+        </footer>
+
+    </div>
+
+    <script>
+        function openTab(event, tabName) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.remove('hidden');
+            event.currentTarget.classList.add('active');
+        }
+
+        const ctx = document.getElementById('damageChart').getContext('2d');
+        const damageChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['全焼した部屋', '被害のなかった部屋'],
+                datasets: [{
+                    label: '被害状況',
+                    data: [1, 49], // 仮に50部屋のマンションと仮定
+                    backgroundColor: [
+                        '#ef4444', // red-500
+                        '#d1d5db'  // gray-300
+                    ],
+                    borderColor: [
+                        '#fdfcf9',
+                        '#fdfcf9'
+                    ],
+                    borderWidth: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + '室';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    </script>
+
+</body>
+</html>
